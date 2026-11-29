@@ -292,9 +292,9 @@ code, .mono { font-family: var(--font-mono); font-size: 13px; }
 .prog-summary { display: flex; align-items: center; gap: 4px var(--s-sm); flex-wrap: wrap; font-size: 14px; min-height: 24px; }
 .prog-label { font-weight: 600; color: var(--ink); font-size: 13px; }
 .prog-names { color: var(--muted); flex: 1 1 200px; min-width: 0; }
-.prog-play .i-stop { display: none; }
-.prog-play[aria-pressed="true"] .i-play { display: none; }
-.prog-play[aria-pressed="true"] .i-stop { display: block; }
+.prog-play .i-stop, .play-toggle .i-stop { display: none; }
+.prog-play[aria-pressed="true"] .i-play, .play-toggle[aria-pressed="true"] .i-play { display: none; }
+.prog-play[aria-pressed="true"] .i-stop, .play-toggle[aria-pressed="true"] .i-stop { display: block; }
 .prog-names b { color: var(--ink); font-weight: 600; }
 .prog-item.is-playing { box-shadow: inset 0 0 0 2px var(--ink); }
 .prog-toggle { font: 500 14px/1.4 var(--font-body); color: var(--ink); text-decoration: underline; text-decoration-color: var(--surface-strong); text-underline-offset: 3px; white-space: nowrap; }

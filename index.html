@@ -86,9 +86,10 @@
           <div class="card play-bar">
             <div class="play-row" role="group" aria-label="Play">
               <div class="play-left">
-                <button class="btn btn-primary" id="playBtn">
-                  <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.2-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5Z"/></svg>
-                  Play chord
+                <button class="btn btn-primary play-toggle" id="playBtn" aria-pressed="false">
+                  <svg class="i-play" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.2-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5Z"/></svg>
+                  <svg class="i-stop" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="8" height="8" rx="1.2"/></svg>
+                  <span data-play-label="Play chord">Play chord</span>
                 </button>
                 <div class="mini-group" id="playMode" role="group" aria-label="How to play the chord">
                   <button class="seg" data-play="strum">Strum</button>

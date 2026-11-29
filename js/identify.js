@@ -165,9 +165,9 @@
     $('#announce').textContent = best ? `${best.symbol}. ${describe(best)}.` : '';
   }
 
-  function play() {
+  function play(toggle = false) {
     const ms = notes().sort((a, b) => a.s - b.s).map(n => n.midi);
-    if (ms.length) A.play(ms, { strum: state.playMode === 'arpeggio' ? ARP_GAP : STRUM_GAP });
+    if (ms.length) A.playButton($('#playBtn'), ms, { strum: state.playMode === 'arpeggio' ? ARP_GAP : STRUM_GAP }, { toggle });
   }
 
   function bind() {
@@ -217,10 +217,11 @@
       syncSegs();
       play();
     });
-    $('#playBtn').addEventListener('click', play);
+    $('#playBtn').addEventListener('click', () => play(true));
     $('#clearBtn').addEventListener('click', () => {
       state.frets = [null, null, null, null, null, null];
       state.choice = 0;
+      A.stop();
       render(false);
       $('#announce').textContent = 'Fretboard cleared.';
     });
@@ -268,8 +269,8 @@
       state.choice = 0;
       render(true);
     },
-    play: frets => A.play(frets.map((f, s) => (f < 0 ? null : GT.midiAt(s, f))).filter(m => m !== null),
-      { strum: state.playMode === 'arpeggio' ? ARP_GAP : STRUM_GAP }),
+    play: (frets, token) => A.play(frets.map((f, s) => (f < 0 ? null : GT.midiAt(s, f))).filter(m => m !== null),
+      { strum: state.playMode === 'arpeggio' ? ARP_GAP : STRUM_GAP, token }),
     chordMs: () => (state.playMode === 'arpeggio' ? 1900 : 1300),
     announce: msg => { $('#announce').textContent = msg; },
   });

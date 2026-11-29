@@ -57,9 +57,9 @@
       const t = scale.triads[+b.dataset.triad];
       const v = GT.generateVoicings(GT.getChord(t.rootId, t.typeId))[0];
       if (!v) return;
-      stopPlayback();
-      A.play(v.frets.map((f, s) => (f < 0 ? null : GT.midiAt(s, f))).filter(m => m !== null), { strum: 0.028 });
-      b.classList.remove('is-playing'); void b.offsetWidth; b.classList.add('is-playing');
+      A.playButton(b, v.frets.map((f, s) => (f < 0 ? null : GT.midiAt(s, f))).filter(m => m !== null), { strum: 0.028 }, {
+        setUI: on => { b.classList.toggle('is-playing', on); b.setAttribute('aria-label', (on ? 'Stop ' : 'Play ') + t.symbol + ' (' + t.roman + ')'); },
+      });
     });
     $('#board').addEventListener('pointerdown', e => {
       const g = e.target.closest('g.note[data-s], g.string-name');
@@ -222,8 +222,7 @@
   const NOTE_MS = 260, PAUSE_MS = 700;
 
   function setPlayingUI(on) {
-    $('#playBtn').setAttribute('aria-pressed', String(on));
-    $('#playLabel').textContent = on ? 'Stop' : 'Play scale';
+    A.toggleButton($('#playBtn'), on);
     if (!on) $('#playStatus').textContent = '';
   }
 
@@ -233,12 +232,18 @@
     if (g) g.classList.add('is-current');
   }
 
-  function stopPlayback() {
+  // Called when the scale run ends or is stopped (by Stop, or by any other sound starting).
+  function ended() {
     if (!playing) return;
     playing.timers.forEach(clearTimeout);
     playing = null;
     document.querySelectorAll('#board g.note.is-current').forEach(g => g.classList.remove('is-current'));
     setPlayingUI(false);
+  }
+
+  function stopPlayback() {
+    if (!playing) return;
+    if (A.isOwner(playing.token)) A.stop(); else ended();
   }
 
   // A chosen pattern plays up and back down. "All" walks the five positions up the neck.
@@ -253,7 +258,8 @@
       seq.forEach(n => steps.push({ pi, n }));
       if (k < list.length - 1) steps.push({ pause: true });
     });
-    playing = { timers: [], current: null };
+    playing = { timers: [], current: null, token: null };
+    playing.token = A.claim(ended);
     setPlayingUI(true);
     let t = 0;
     steps.forEach(st => {
@@ -262,7 +268,7 @@
         if (!playing) return;
         if (state.pattern !== st.pi) { state.pattern = st.pi; renderBoard(false); }
         playing.current = st.n;
-        A.play([st.n.midi], { strum: 0, level: 0.5 });
+        A.play([st.n.midi], { strum: 0, level: 0.5, token: playing.token });
         markCurrent(st.n);
         const tone = scale.byPc.get(GT.mod(st.n.midi, 12));
         const p = patterns[st.pi];
@@ -272,7 +278,8 @@
       t += NOTE_MS;
     });
     playing.timers.push(setTimeout(() => {
-      stopPlayback();
+      A.release(playing.token);
+      ended();
       if (!single) { state.pattern = -1; renderBoard(false); }
     }, t + 300));
   }

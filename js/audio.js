@@ -72,8 +72,53 @@
     return buf;
   }
 
-  function play(midis, { strum = 0.028, level: levelOverride } = {}) {
-    if (!ensure()) return;
+  /* Only one thing plays at a time. Whoever starts a sound "claims" the audio; a new
+     claim fades out every ringing note and tells the previous owner (a button or a
+     sequence) that it was stopped, so its UI can flip back from Stop to Play. */
+  let voices = [];
+  let owner = null;
+  const RING_MS = 2400;
+
+  function cut() {
+    if (!ctx) { voices = []; return; }
+    const t = ctx.currentTime;
+    voices.forEach(({ src, g }) => {
+      try {
+        g.gain.cancelScheduledValues(t);
+        g.gain.setValueAtTime(g.gain.value, t);
+        g.gain.linearRampToValueAtTime(0, t + 0.06);
+        src.stop(t + 0.08);
+      } catch { /* already stopped */ }
+    });
+    voices = [];
+  }
+
+  function claim(onStop) {
+    const prev = owner;
+    owner = { onStop };
+    cut();
+    if (prev && prev.onStop) prev.onStop();
+    return owner;
+  }
+
+  function stop() {
+    const prev = owner;
+    owner = null;
+    cut();
+    if (prev && prev.onStop) prev.onStop();
+  }
+
+  // Let a finished sequence or button go without cutting what is still ringing.
+  function release(token) { if (owner === token) owner = null; }
+  const isOwner = token => !!token && owner === token;
+
+  // Play notes. Without a token this is a new, exclusive sound; with a token it is
+  // part of the owner's sequence (and is ignored once that owner has been stopped).
+  // Returns roughly how long the sound rings, in ms.
+  function play(midis, { strum = 0.028, level: levelOverride, token } = {}) {
+    if (!midis.length || !ensure()) return 0;
+    if (token) { if (owner !== token) return 0; }
+    else claim(null);
     if (ctx.state === 'suspended') ctx.resume();
     const t0 = ctx.currentTime + 0.02;
     const level = levelOverride != null ? levelOverride : 0.55 / Math.sqrt(Math.max(1, midis.length / 2));
@@ -85,8 +130,35 @@
       g.gain.value = level * (m < 55 ? 0.75 : 1);
       src.connect(g).connect(input);
       src.start(t0 + i * strum);
+      const v = { src, g };
+      voices.push(v);
+      src.onended = () => { voices = voices.filter(x => x !== v); };
     });
+    return (midis.length - 1) * strum * 1000 + RING_MS;
   }
 
-  window.GTAudio = { play };
+  /* A play button that becomes Stop while its sound rings.
+     setUI(on) updates the button; toggle=false restarts instead of stopping
+     (used when a chord is re-played by autoplay or a voicing change). */
+  function playButton(btn, midis, opts = {}, { toggle = true, setUI } = {}) {
+    const ui = setUI || (on => toggleButton(btn, on));
+    if (toggle && btn && isOwner(btn._gtToken)) { stop(); return; }
+    let timer = null;
+    const token = claim(() => { clearTimeout(timer); ui(false); });
+    if (btn) btn._gtToken = token;
+    const ms = play(midis, { ...opts, token });
+    if (!ms) { release(token); return; }
+    ui(true);
+    timer = setTimeout(() => { if (owner === token) { owner = null; ui(false); } }, ms);
+  }
+
+  // Standard Play ⇄ Stop button: aria-pressed drives the icon; [data-play-label] holds the text.
+  function toggleButton(btn, on) {
+    if (!btn) return;
+    btn.setAttribute('aria-pressed', String(on));
+    const l = btn.querySelector('[data-play-label]');
+    if (l) l.textContent = on ? 'Stop' : l.dataset.playLabel;
+  }
+
+  window.GTAudio = { play, claim, stop, release, isOwner, playButton, toggleButton };
 })();

@@ -76,7 +76,7 @@
     });
     $('#prevV').addEventListener('click', () => step(-1));
     $('#nextV').addEventListener('click', () => step(1));
-    $('#playBtn').addEventListener('click', playCurrent);
+    $('#playBtn').addEventListener('click', () => playCurrent(true));
     const syncPlayMode = () => document.querySelectorAll('#playMode [data-play]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.play === state.playMode)));
     syncPlayMode();
     $('#playMode').addEventListener('click', e => {
@@ -305,10 +305,15 @@
       </button>`).join('');
   }
 
-  function playCurrent() {
+  // toggle: true only for the Play button itself (press again to stop).
+  function playCurrent(toggle = false) {
     const v = voicings[state.vIndex];
     if (!v) return;
-    A.play(v.frets.map((f, s) => (f < 0 ? null : GT.midiAt(s, f))).filter(m => m !== null), { strum: state.playMode === 'arpeggio' ? ARP_GAP : STRUM_GAP });
+    const btn = $('#playBtn');
+    const wasPlaying = A.isOwner(btn._gtToken);
+    A.playButton(btn, v.frets.map((f, s) => (f < 0 ? null : GT.midiAt(s, f))).filter(m => m !== null),
+      { strum: state.playMode === 'arpeggio' ? ARP_GAP : STRUM_GAP }, { toggle });
+    if (toggle && wasPlaying) return;
     document.querySelectorAll(state.labelMode === 'diagram' ? '#board .voicing[aria-pressed="true"] g.note' : '#board g.note:not(.ghost)').forEach((g, i) => {
       setTimeout(() => { g.classList.remove('ring'); void g.getBBox(); g.classList.add('ring'); }, i * 1000 * (state.playMode === 'arpeggio' ? ARP_GAP : STRUM_GAP));
     });
@@ -339,8 +344,8 @@
       ? { rootId: state.rootId, typeId: state.typeId, frets: voicings[state.vIndex].frets.slice() }
       : null),
     open: (rootId, typeId, vIndex) => select(rootId, typeId, Math.max(0, vIndex)),
-    play: frets => A.play(frets.map((f, s) => (f < 0 ? null : GT.midiAt(s, f))).filter(m => m !== null),
-      { strum: state.playMode === 'arpeggio' ? ARP_GAP : STRUM_GAP }),
+    play: (frets, token) => A.play(frets.map((f, s) => (f < 0 ? null : GT.midiAt(s, f))).filter(m => m !== null),
+      { strum: state.playMode === 'arpeggio' ? ARP_GAP : STRUM_GAP, token }),
     // Time per chord when playing the whole progression.
     chordMs: () => (state.playMode === 'arpeggio' ? 1900 : 1300),
     announce: msg => { $('#announce').textContent = msg; },

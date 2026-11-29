@@ -146,7 +146,14 @@
     $('#progNames').innerHTML = names.map((n, k) => (k === i ? `<b>${esc(n)}</b>` : esc(n))).join(' · ');
   }
 
+  // Stop the progression (and its sound). The audio owner callback does the UI reset.
   function stop() {
+    if (!playing) return;
+    if (window.GTAudio.isOwner(playing.token)) window.GTAudio.stop();
+    else ended();
+  }
+
+  function ended() {
     if (!playing) return;
     clearTimeout(playing.timer);
     playing = null;
@@ -163,12 +170,20 @@
     const btn = $('#progPlay');
     btn.setAttribute('aria-pressed', 'true');
     btn.querySelector('span').textContent = 'Stop';
-    playing = { i: 0, timer: null };
+    playing = { i: 0, timer: null, token: null };
+    playing.token = window.GTAudio.claim(ended);
     const step = () => {
       if (!playing) return;
-      if (playing.i >= items.length) { stop(); return; }
+      if (playing.i >= items.length) {
+        // let the last chord ring out, then reset
+        const tok = playing.token;
+        playing.timer = setTimeout(() => { window.GTAudio.release(tok); ended(); }, 600);
+        playing.i = -1;
+        return;
+      }
+      if (playing.i < 0) return;
       const r = resolve(items[playing.i]);
-      if (r.v) api.play(r.v.frets);
+      if (r.v) api.play(r.v.frets, playing.token);
       setPlayingUI(playing.i);
       playing.i++;
       playing.timer = setTimeout(step, api.chordMs());
