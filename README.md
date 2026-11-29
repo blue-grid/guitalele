@@ -2,6 +2,8 @@
 
 A free chord library for the six-string guitalele (tuned A · D · G · C · E · A).
 
+**Live site: https://blue-grid.github.io/guitalele/**
+
 Pick a root and a chord type to see every playable shape on the fretboard, with notes, intervals and fingerings — and hear it strummed or arpeggiated.
 
 ## Features
