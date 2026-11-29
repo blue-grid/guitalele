@@ -204,8 +204,8 @@ code, .mono { font-family: var(--font-mono); font-size: 13px; }
 
 .band-soft { background: var(--surface-soft); border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline-soft); }
 .section { padding: var(--s-section) 0; }
-#finder { padding-top: var(--s-xl); }
-#finder .section-head { margin-bottom: var(--s-lg); }
+#finder, #tool { padding-top: var(--s-xl); }
+#finder .section-head, #tool .section-head { margin-bottom: var(--s-lg); }
 .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s-lg); margin-bottom: var(--s-xl); flex-wrap: wrap; }
 .section-head > div { display: flex; flex-direction: column; gap: var(--s-sm); max-width: 620px; }
 
@@ -478,8 +478,8 @@ code, .mono { font-family: var(--font-mono); font-size: 13px; }
 
 @media (max-width: 767px) {
   .section-head { margin-bottom: var(--s-lg); }
-  #finder { padding-top: var(--s-lg); }
-  #finder .section-head { margin-bottom: var(--s-md); }
+  #finder, #tool { padding-top: var(--s-lg); }
+  #finder .section-head, #tool .section-head { margin-bottom: var(--s-md); }
   .search { width: 100%; margin-bottom: 18px; }
   .controls { padding: var(--s-md); gap: var(--s-md); }
   .control-row { grid-template-columns: 1fr; gap: var(--s-xs); }
