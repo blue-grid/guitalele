@@ -63,6 +63,7 @@
       open.classList.add('is-disabled');
     }
     $('#playBtn').disabled = ns.length === 0;
+    $('#progAdd').disabled = !best;
     $('#clearBtn').disabled = ns.length === 0;
     const h = toHash();
     if (location.hash !== h) history.replaceState(null, '', h || location.pathname + location.search);
@@ -248,4 +249,28 @@
   bind();
   syncSegs();
   render(true);
+
+  // Shared progression (same list as the chord finder, stored in localStorage)
+  window.GTProgression.init({
+    current: () => {
+      const best = results[state.choice];
+      if (!best) return null;
+      return {
+        rootId: best.chord.root.id, typeId: best.chord.type.id,
+        frets: state.frets.map(f => (f == null ? -1 : f)),
+        symbol: best.symbol,
+      };
+    },
+    // Load a progression chord's shape back onto the identifier board
+    open: (rootId, typeId, vIndex, frets) => {
+      if (!frets) return;
+      state.frets = frets.map(f => (f < 0 ? null : f));
+      state.choice = 0;
+      render(true);
+    },
+    play: frets => A.play(frets.map((f, s) => (f < 0 ? null : GT.midiAt(s, f))).filter(m => m !== null),
+      { strum: state.playMode === 'arpeggio' ? ARP_GAP : STRUM_GAP }),
+    chordMs: () => (state.playMode === 'arpeggio' ? 1900 : 1300),
+    announce: msg => { $('#announce').textContent = msg; },
+  });
 })();

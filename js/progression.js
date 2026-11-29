@@ -2,8 +2,8 @@
    and export the chart as PNG or PDF. Exposes window.GTProgression.init(api).
 
    api = {
-     current(): { rootId, typeId, frets } | null   — the chord/voicing on screen
-     open(rootId, typeId, vIndex)                  — show a chord in the finder
+     current(): { rootId, typeId, frets, symbol? } | null — the chord/voicing on screen
+     open(rootId, typeId, vIndex, frets)           — show a chord (vIndex -1 = custom shape)
      play(frets)                                   — play a voicing
      announce(message)                             — screen-reader status
    } */
@@ -34,9 +34,10 @@
     const chord = GT.getChord(item.rootId, item.typeId);
     const vs = GT.generateVoicings(chord);
     const key = item.frets.join(',');
-    let vIndex = vs.findIndex(v => v.frets.join(',') === key);
-    if (vIndex < 0) vIndex = 0;
-    return { chord, v: vs[vIndex], vIndex };
+    const vIndex = vs.findIndex(v => v.frets.join(',') === key);
+    // A shape that isn't one of the generated voicings (e.g. from the identifier) keeps its own frets.
+    const v = vIndex >= 0 ? vs[vIndex] : GT.shapeFromFrets(item.frets);
+    return { chord, v, vIndex, symbol: item.symbol || chord.symbol };
   }
 
   /* ---------------- Rendering ---------------- */
@@ -45,7 +46,7 @@
     wrap.hidden = items.length === 0;
     const resolved = items.map(resolve);
 
-    const names = resolved.map(r => r.chord.symbol);
+    const names = resolved.map(r => r.symbol);
     $('#progNames').textContent = names.length > 12 ? names.slice(0, 12).join(' · ') + ` · +${names.length - 12}` : names.join(' · ');
 
     const open = isOpen() && items.length > 0;
@@ -56,15 +57,15 @@
     if (!open) return;
     $('#progList').innerHTML = resolved.map((r, i) => `
       <li class="prog-item" data-i="${i}">
-        <button class="prog-grip" data-grip aria-label="Move ${esc(r.chord.symbol)}, chord ${i + 1} of ${items.length}. Use arrow keys to reorder.">
+        <button class="prog-grip" data-grip aria-label="Move ${esc(r.symbol)}, chord ${i + 1} of ${items.length}. Use arrow keys to reorder.">
           <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="6" cy="4" r="1.2"/><circle cx="10" cy="4" r="1.2"/><circle cx="6" cy="8" r="1.2"/><circle cx="10" cy="8" r="1.2"/><circle cx="6" cy="12" r="1.2"/><circle cx="10" cy="12" r="1.2"/></svg>
         </button>
-        <button class="prog-remove" data-remove aria-label="Remove ${esc(r.chord.symbol)} from the progression">
+        <button class="prog-remove" data-remove aria-label="Remove ${esc(r.symbol)} from the progression">
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>
         </button>
-        <button class="prog-open" data-open aria-label="Show and play ${esc(r.chord.symbol)}">
+        <button class="prog-open" data-open aria-label="Show and play ${esc(r.symbol)}">
           <span class="prog-num">${i + 1}</span>
-          <span class="prog-symbol">${esc(r.chord.symbol)}</span>
+          <span class="prog-symbol">${esc(r.symbol)}</span>
           ${r.v ? R.diagram(r.chord, r.v, { size: 'lg', labelMode: 'fingers', animate: false }) : ''}
           <span class="prog-pos">${r.v ? positionText(r.v) : ''}</span>
         </button>
@@ -89,7 +90,7 @@
     btn.textContent = 'Added';
     clearTimeout(add.t);
     add.t = setTimeout(() => (btn.textContent = 'Add to progression'), 1200);
-    api.announce(`${GT.getChord(cur.rootId, cur.typeId).symbol} added. ${items.length} chords in the progression.`);
+    api.announce(`${cur.symbol || GT.getChord(cur.rootId, cur.typeId).symbol} added. ${items.length} chords in the progression.`);
     if (isOpen()) {
       const last = $('#progList').lastElementChild;
       if (last) last.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -105,7 +106,7 @@
 
   function remove(i) {
     stop();
-    const sym = resolve(items[i]).chord.symbol;
+    const sym = resolve(items[i]).symbol;
     items.splice(i, 1);
     save();
     render();
@@ -141,7 +142,7 @@
 
   function setPlayingUI(i) {
     document.querySelectorAll('#progList .prog-item').forEach(li => li.classList.toggle('is-playing', +li.dataset.i === i));
-    const names = items.map(it => resolve(it).chord.symbol);
+    const names = items.map(it => resolve(it).symbol);
     $('#progNames').innerHTML = names.map((n, k) => (k === i ? `<b>${esc(n)}</b>` : esc(n))).join(' · ');
   }
 
@@ -256,7 +257,7 @@
       if (e.target.closest('[data-remove]')) { remove(i); return; }
       if (e.target.closest('[data-open]')) {
         const r = resolve(items[i]);
-        api.open(items[i].rootId, items[i].typeId, r.vIndex);
+        api.open(items[i].rootId, items[i].typeId, r.vIndex, items[i].frets.slice());
         if (r.v) api.play(r.v.frets);
       }
     });
@@ -281,7 +282,7 @@
     const W = Math.max(600, pad * 2 + cols * cellW);
     const H = pad + headH + rows * cellH + footH + pad;
     const gridX = (W - cols * cellW) / 2;
-    const names = resolved.map(r => r.chord.symbol).join('  ·  ');
+    const names = resolved.map(r => r.symbol).join('  ·  ');
 
     let out = `<rect width="${W}" height="${H}" fill="#ffffff"/>` +
       `<text x="${pad}" y="${pad + 30}" font-size="30" font-weight="700" fill="#111111" letter-spacing="-0.6">Guitalele chord progression</text>` +
@@ -292,7 +293,7 @@
       const cx = gridX + (i % cols) * cellW, cy = pad + headH + Math.floor(i / cols) * cellH;
       out += `<rect x="${cx + 6}" y="${cy + 6}" width="${cellW - 12}" height="${cellH - 12}" rx="12" fill="#f8f9fa" stroke="#e5e7eb"/>`;
       out += `<text x="${cx + 20}" y="${cy + 30}" font-size="12" fill="#898989">${i + 1}</text>`;
-      out += `<text x="${cx + cellW / 2}" y="${cy + 40}" font-size="24" font-weight="700" fill="#111111" text-anchor="middle" letter-spacing="-0.4">${esc(r.chord.symbol)}</text>`;
+      out += `<text x="${cx + cellW / 2}" y="${cy + 40}" font-size="24" font-weight="700" fill="#111111" text-anchor="middle" letter-spacing="-0.4">${esc(r.symbol)}</text>`;
       if (r.v) {
         const d = R.diagram(r.chord, r.v, { size: 'lg', labelMode: 'fingers', animate: false });
         const vb = d.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
@@ -323,7 +324,7 @@
   }
 
   function fileName(ext) {
-    const names = items.map(i => resolve(i).chord.symbol).slice(0, 8).join('-')
+    const names = items.map(i => resolve(i).symbol).slice(0, 8).join('-')
       .replace(/♯/g, 's').replace(/♭/g, 'b').replace(/𝄫/g, 'bb').replace(/[^\w-]+/g, '');
     return `guitalele-progression-${names || 'chart'}.${ext}`;
   }

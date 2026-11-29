@@ -173,6 +173,13 @@
 
   const cache = new Map();
 
+  // Diagram data for any fret array (-1 = muted), e.g. a shape from the identifier.
+  function shapeFromFrets(frets) {
+    const fretted = frets.filter(f => f > 0);
+    const { barre } = fingersNeeded(frets);
+    return { frets: frets.slice(), barre, fingers: assignFingers(frets, barre), position: fretted.length ? Math.min(...fretted) : 0 };
+  }
+
   function generateVoicings(chord, limit = 10) {
     const key = chord.root.id + '|' + chord.type.id;
     if (cache.has(key)) return cache.get(key);
@@ -392,7 +399,7 @@
 
   window.GT = {
     TUNING, STRINGS, MAX_FRET, ROOTS, TYPES, SCALES,
-    getChord, generateVoicings, parseChord, mod, getScale, identify,
+    getChord, generateVoicings, parseChord, mod, getScale, identify, shapeFromFrets,
     noteAt(stringIndex, fret) { return mod(TUNING[stringIndex].pc + fret, 12); },
     midiAt(stringIndex, fret) { return TUNING[stringIndex].midi + fret; },
   };

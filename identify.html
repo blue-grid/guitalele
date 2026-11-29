@@ -79,8 +79,39 @@
                   <button class="seg" data-play="strum">Strum</button>
                   <button class="seg" data-play="arpeggio">Arpeggio</button>
                 </div>
+                <button class="btn btn-secondary btn-sm" id="progAdd">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg>
+                  <span>Add to progression</span>
+                </button>
               </div>
               <a class="btn btn-secondary btn-sm" id="openFinder" href="index.html">Open in chord finder</a>
+            </div>
+
+            <div class="prog" id="prog" hidden>
+              <div class="prog-summary">
+                <span class="prog-label">Progression</span>
+                <span class="prog-names" id="progNames"></span>
+                <button class="prog-toggle" id="progToggle" aria-expanded="false" aria-controls="progPanel">Show progression</button>
+              </div>
+              <div class="prog-panel" id="progPanel" hidden>
+                <ol class="prog-list" id="progList" aria-label="Progression chords. Drag to reorder."></ol>
+                <div class="prog-actions">
+                  <button class="btn btn-primary btn-sm prog-play" id="progPlay" aria-pressed="false">
+                    <svg class="i-play" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.2-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5Z"/></svg>
+                    <svg class="i-stop" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="8" height="8" rx="1.2"/></svg>
+                    <span>Play<span class="long"> progression</span></span>
+                  </button>
+                  <button class="btn btn-secondary btn-sm" id="progPng">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v8M4.8 7.4 8 10.6l3.2-3.2M3 13.5h10"/></svg>
+                    <span><span class="long">Save as </span><span class="short-cap">image</span></span>
+                  </button>
+                  <button class="btn btn-secondary btn-sm" id="progPdf">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v8M4.8 7.4 8 10.6l3.2-3.2M3 13.5h10"/></svg>
+                    <span><span class="long">Save as </span>PDF</span>
+                  </button>
+                  <button class="prog-clear" id="progClear">Clear all</button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -134,6 +165,7 @@
   <script src="js/theory.js"></script>
   <script src="js/render.js"></script>
   <script src="js/audio.js"></script>
+  <script src="js/progression.js"></script>
   <script src="js/identify.js"></script>
 </body>
 </html>

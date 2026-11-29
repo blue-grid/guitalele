@@ -338,7 +338,7 @@
     current: () => (voicings && voicings[state.vIndex]
       ? { rootId: state.rootId, typeId: state.typeId, frets: voicings[state.vIndex].frets.slice() }
       : null),
-    open: (rootId, typeId, vIndex) => select(rootId, typeId, vIndex),
+    open: (rootId, typeId, vIndex) => select(rootId, typeId, Math.max(0, vIndex)),
     play: frets => A.play(frets.map((f, s) => (f < 0 ? null : GT.midiAt(s, f))).filter(m => m !== null),
       { strum: state.playMode === 'arpeggio' ? ARP_GAP : STRUM_GAP }),
     // Time per chord when playing the whole progression.
