@@ -565,8 +565,16 @@ code, .mono { font-family: var(--font-mono); font-size: 13px; }
 .step-h { background: var(--canvas); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
 .step-x { background: var(--primary); color: var(--on-primary); }
 .triads { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--s-xs); }
-.triad { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 6px; border-radius: var(--r-lg); background: var(--canvas); box-shadow: inset 0 0 0 1px var(--hairline); }
-.triad:active { background: var(--surface-soft); }
+.triad-cell { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.triad { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 6px 8px; border-radius: var(--r-lg); background: var(--canvas); box-shadow: inset 0 0 0 1px var(--hairline); cursor: pointer; transition: box-shadow .15s ease, transform .15s ease; }
+.triad:hover { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.triad:active { transform: scale(0.98); background: var(--surface-soft); }
+.triad:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.triad svg { width: 100%; max-width: 132px; height: auto; margin-top: 4px; }
+.triad.is-playing { animation: triad-pulse .6s ease; }
+@keyframes triad-pulse { 0% { box-shadow: inset 0 0 0 2px var(--ink); } 100% { box-shadow: inset 0 0 0 1px var(--hairline); } }
+.triad-link { font-size: 12px; font-weight: 500; color: var(--muted); }
+.triad-link:hover { color: var(--ink); text-decoration: underline; }
 .triad-roman { font: 500 12px/1 var(--font-mono); color: var(--muted); }
 .triad-symbol { font-family: var(--font-display); font-weight: 600; font-synthesis: none; font-size: 20px; letter-spacing: -0.02em; color: var(--ink); }
 

@@ -44,6 +44,16 @@
       renderBoard(false);
     });
     $('#playBtn').addEventListener('click', playScale);
+    $('#info').addEventListener('click', e => {
+      const b = e.target.closest('[data-triad]');
+      if (!b) return;
+      const t = scale.triads[+b.dataset.triad];
+      const v = GT.generateVoicings(GT.getChord(t.rootId, t.typeId))[0];
+      if (!v) return;
+      stopPlayback();
+      A.play(v.frets.map((f, s) => (f < 0 ? null : GT.midiAt(s, f))).filter(m => m !== null), { strum: 0.028 });
+      b.classList.remove('is-playing'); void b.offsetWidth; b.classList.add('is-playing');
+    });
     $('#board').addEventListener('pointerdown', e => {
       const g = e.target.closest('g.note[data-s], g.string-name');
       if (!g) return;
@@ -116,10 +126,18 @@
     const triads = scale.triads.length ? `
       <div class="info-block info-wide">
         <h3 class="info-title">Chords in this key</h3>
-        <ul class="triads">${scale.triads.map(t => `
-          <li><a class="triad" href="index.html#${t.rootId}/${t.typeId}" title="Open ${t.symbol} in the chord finder">
-            <span class="triad-roman">${t.roman}</span><span class="triad-symbol">${t.symbol}</span>
-          </a></li>`).join('')}</ul>
+        <ul class="triads">${scale.triads.map((t, i) => {
+          const chord = GT.getChord(t.rootId, t.typeId);
+          const v = GT.generateVoicings(chord)[0];
+          return `
+          <li class="triad-cell">
+            <button class="triad" data-triad="${i}" aria-label="Play ${t.symbol} (${t.roman})">
+              <span class="triad-roman">${t.roman}</span><span class="triad-symbol">${t.symbol}</span>
+              ${v ? R.diagram(chord, v, { size: 'sm', labelMode: 'fingers', animate: false }) : ''}
+            </button>
+            <a class="triad-link" href="index.html#${t.rootId}/${t.typeId}">All shapes</a>
+          </li>`;
+        }).join('')}</ul>
       </div>` : '';
     $('#info').innerHTML = `
       <div class="info-block">
