@@ -67,7 +67,7 @@
     $('#clearBtn').disabled = ns.length === 0;
     const h = toHash();
     if (location.hash !== h) history.replaceState(null, '', h || location.pathname + location.search);
-    document.title = (best ? best.symbol + ' — ' : '') + 'Chord identifier — Guitalele Chords';
+    document.title = best ? `${best.symbol} — Guitalele Chord Identifier` : 'Guitalele Chord Identifier — name any chord shape';
   }
 
   function toneFor(best, pc) {

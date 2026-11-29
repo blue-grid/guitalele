@@ -87,7 +87,7 @@
     renderInfo();
     const hash = `#${rootId}/${scaleId}`;
     if (location.hash !== hash) history.replaceState(null, '', hash);
-    document.title = `${cap(scale.title)} scale — Guitalele Chords`;
+    document.title = `${cap(scale.title)} scale — Guitalele Scales & Modes`;
     $('#announce').textContent = `${cap(scale.title)}: ${scale.tones.map(t => t.note).join(', ')}.`;
   }
 
