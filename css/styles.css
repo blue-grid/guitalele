@@ -204,7 +204,7 @@ code, .mono { font-family: var(--font-mono); font-size: 13px; }
 
 .band-soft { background: var(--surface-soft); border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline-soft); }
 .section { padding: var(--s-section) 0; }
-#finder, #tool { padding-top: var(--s-xl); }
+#finder, #tool { padding-top: var(--s-xxl); }
 #finder .section-head, #tool .section-head { margin-bottom: var(--s-lg); }
 .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s-lg); margin-bottom: var(--s-xl); flex-wrap: wrap; }
 .section-head > div { display: flex; flex-direction: column; gap: var(--s-sm); max-width: 620px; }
