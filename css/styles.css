@@ -617,3 +617,5 @@ code, .mono { font-family: var(--font-mono); font-size: 13px; }
 .note.is-current { transform: scale(1.18); transition: transform 120ms var(--ease-out); }
 .note.is-current circle { stroke: var(--ink); stroke-width: 3; }
 @media (prefers-reduced-motion: reduce) { .note.is-current { transition: none; } }
+.info-note { margin: -4px 0 0; }
+.triads:has(> li:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 160px)); }

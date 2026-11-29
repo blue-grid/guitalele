@@ -191,7 +191,8 @@
     const formula = scale.formula.map(x => `<span class="step step-${x === 'H' ? 'h' : x === 'W' ? 'w' : 'x'}">${x}</span>`).join('');
     const triads = scale.triads.length ? `
       <div class="info-block info-wide">
-        <h3 class="info-title">Chords in this key</h3>
+        <h3 class="info-title">${scale.chordsNote ? 'Chords to play it over' : 'Chords in this key'}</h3>
+        ${scale.chordsNote ? `<p class="caption muted info-note">${scale.chordsNote}</p>` : ''}
         <ul class="triads">${scale.triads.map((t, i) => {
           const chord = GT.getChord(t.rootId, t.typeId);
           const v = GT.generateVoicings(chord)[0];

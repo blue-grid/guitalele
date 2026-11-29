@@ -380,8 +380,22 @@
         return { roman, note: t.note, typeId, symbol: t.note + (type ? type.suffix : ''), rootId: ROOTS.find(r => r.pc === t.pc).id };
       }).filter(x => x.typeId);
     }
+    // Pentatonic and blues scales borrow the chords they are played over.
+    let chordsNote = '';
+    if (scale.id === 'major-pent') {
+      triads = getScale(root.id, 'major').triads; chordsNote = 'Chords of the major key, which the major pentatonic is played over.';
+    } else if (scale.id === 'minor-pent') {
+      triads = getScale(root.id, 'minor').triads; chordsNote = 'Chords of the natural minor key, which the minor pentatonic is played over.';
+    } else if (scale.id === 'blues') {
+      const seven = TYPES.find(x => x.id === '7');
+      triads = [[1, 0, 'I7'], [4, 5, 'IV7'], [5, 7, 'V7']].map(([deg, semis, roman]) => {
+        const note = spellDeg(root, deg, semis);
+        return { roman, note, typeId: '7', symbol: note + seven.suffix, rootId: ROOTS.find(r => r.pc === mod(root.pc + semis, 12)).id };
+      });
+      chordsNote = 'The three dominant 7th chords of a 12-bar blues.';
+    }
     return {
-      root, scale, tones, formula, triads,
+      root, scale, tones, formula, triads, chordsNote,
       byPc: new Map(tones.map(t => [t.pc, t])),
       title: root.label + ' ' + scale.name.toLowerCase(),
     };
