@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Scales & modes — Guitalele Chords</title>
+  <meta name="description" content="Every scale and mode on the guitalele fretboard: major, minor, pentatonic, blues and all seven modes, with notes, degrees and the chords in each key.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111'/%3E%3Cg transform='translate(6 6)' color='%23fff'%3E%3Csvg viewBox='0 0 20 20' fill='none'%3E%3Crect x='3.3' y='3' width='13.4' height='2.2' rx='0.6' fill='currentColor'/%3E%3Cpath d='M4 5v13M8 5v13M12 5v13M16 5v13' stroke='currentColor' stroke-width='1.1' stroke-linecap='round'/%3E%3Cpath d='M4 9.5h12M4 14h12' stroke='currentColor' stroke-width='0.9' opacity='0.5'/%3E%3Ccircle cx='12' cy='7.3' r='2' fill='currentColor'/%3E%3Ccircle cx='4' cy='11.75' r='2' fill='currentColor'/%3E%3Ccircle cx='16' cy='16' r='2' fill='currentColor'/%3E%3C/svg%3E%3C/g%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cal+Sans&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#tool">Skip to the fretboard</a>
+
+  <!-- ============ Top nav ============ -->
+  <header class="nav" id="nav">
+    <div class="container nav-inner">
+      <a class="wordmark" href="index.html" aria-label="Guitalele Chords home">
+        <span class="wordmark-mark" aria-hidden="true">
+          <svg viewBox="0 0 20 20" fill="none"><rect x="3.3" y="3" width="13.4" height="2.2" rx="0.6" fill="currentColor"/><path d="M4 5v13M8 5v13M12 5v13M16 5v13" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/><path d="M4 9.5h12M4 14h12" stroke="currentColor" stroke-width="0.9" opacity="0.5"/><circle cx="12" cy="7.3" r="2" fill="currentColor"/><circle cx="4" cy="11.75" r="2" fill="currentColor"/><circle cx="16" cy="16" r="2" fill="currentColor"/></svg>
+        </span>
+        <span>Guitalele Chords</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a class="nav-link" href="index.html">Chords</a>
+        <a class="nav-link" href="identify.html">Chord identifier</a>
+        <a class="nav-link" href="scales.html" aria-current="page">Scales</a>
+      </nav>
+      <div class="nav-right">
+        <button class="icon-btn nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="sheet">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 5h11M2.5 11h11"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <div class="sheet" id="sheet" aria-label="Menu">
+    <a class="nav-link" href="index.html">Chords</a>
+    <a class="nav-link" href="identify.html">Chord identifier</a>
+    <a class="nav-link" href="scales.html" aria-current="page">Scales</a>
+  </div>
+
+  <main id="top">
+    <section class="section band-soft" id="tool" aria-labelledby="pageTitle">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h1 class="display-lg" id="pageTitle">Scales &amp; modes</h1>
+            <p class="muted">Pick a root note and a scale or mode to see every note of it across the guitalele neck.</p>
+          </div>
+        </div>
+
+        <div class="finder-stack">
+          <section class="card board-card" aria-labelledby="boardTitle">
+            <div class="card-head">
+              <h2 class="title-sm" id="boardTitle"></h2>
+              <div class="board-tools">
+                <div class="mini-group" id="labelMode" role="group" aria-label="Dot labels">
+                  <button class="seg" data-mode="notes">Notes</button>
+                  <button class="seg" data-mode="degrees">Degrees</button>
+                </div>
+              </div>
+            </div>
+            <div class="board-wrap" id="board"></div>
+            <div class="legend" id="legend"></div>
+          </section>
+
+          <div class="card play-bar">
+            <div class="play-row" role="group" aria-label="Play">
+              <div class="play-left">
+                <button class="btn btn-primary" id="playBtn">
+                  <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.2-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5Z"/></svg>
+                  Play scale
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="controls">
+              <div class="control-row">
+                <span class="control-label" id="rootLabel">Root</span>
+                <div class="pill-group" id="roots" role="group" aria-labelledby="rootLabel"></div>
+              </div>
+              <div class="control-row">
+                <span class="control-label" id="typeLabel">Scale</span>
+                <div class="type-groups" id="types" role="group" aria-labelledby="typeLabel"></div>
+              </div>
+            </div>
+          </div>
+
+          <section class="card scale-info" id="info" aria-label="Scale details"></section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ Footer ============ -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-about">
+          <a class="wordmark" href="index.html">
+            <span class="wordmark-mark" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none"><rect x="3.3" y="3" width="13.4" height="2.2" rx="0.6" fill="currentColor"/><path d="M4 5v13M8 5v13M12 5v13M16 5v13" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/><path d="M4 9.5h12M4 14h12" stroke="currentColor" stroke-width="0.9" opacity="0.5"/><circle cx="12" cy="7.3" r="2" fill="currentColor"/><circle cx="4" cy="11.75" r="2" fill="currentColor"/><circle cx="16" cy="16" r="2" fill="currentColor"/></svg>
+            </span>
+            <span>Guitalele Chords</span>
+          </a>
+          <p>A free chord library for the six-string guitalele. Every root, every common chord type, every playable shape.</p>
+        </div>
+        <nav class="footer-nav" aria-label="Footer">
+          <ul>
+            <li><a href="index.html">Chords</a></li>
+            <li><a href="identify.html">Chord identifier</a></li>
+            <li><a href="scales.html">Scales</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <p class="credit">Created by <a href="https://omid-akbari.com" target="_blank" rel="noopener noreferrer">Omid Akbari</a><span class="credit-role">Senior product designer and creative technologist based in Düsseldorf.</span></p>
+        <ul class="socials" aria-label="Omid Akbari elsewhere">
+          <li><a class="social" href="https://www.linkedin.com/in/omidakbari" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4v11H3v-11Zm6.5 0h3.8v1.5h.06c.53-1 1.83-1.8 3.76-1.8 4.02 0 4.88 2.4 4.88 5.6v5.7h-4v-5.05c0-1.2-.02-2.75-1.68-2.75-1.68 0-1.94 1.3-1.94 2.66v5.14h-4v-11Z"/></svg>
+          </a></li>
+          <li><a class="social" href="https://github.com/blue-grid" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.3 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+          </a></li>
+          <li><a class="social" href="https://www.instagram.com/omid_akberry/" target="_blank" rel="noopener noreferrer" aria-label="Instagram (opens in a new tab)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg>
+          </a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <p class="sr-only" id="announce" aria-live="polite"></p>
+
+  <script src="js/site.js"></script>
+  <script src="js/theory.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/scales.js"></script>
+</body>
+</html>

@@ -105,12 +105,10 @@
   };
   const INLAYS = [5, 7, 10, 12, 15];
 
-  function fretboard(chord, v, opts = {}) {
-    const o = opts.orientation === 'v' ? 'v' : 'h';
+  /* Shared neck geometry + skeleton (surface, inlays, frets, nut, strings, names). */
+  function frame(orientation) {
+    const o = orientation === 'v' ? 'v' : 'h';
     const L = LAYOUT[o];
-    const mode = opts.labelMode || 'notes';
-    const showAll = !!opts.showAll;
-    const anim = opts.animate !== false;
     const N = L.frets;
     const taper = n => 1 - Math.pow(2, -n / 20);
     const wire = n => L.nut + (L.end - L.nut) * (taper(n) / taper(N));
@@ -129,46 +127,57 @@
       const [x, y] = xy(along, acr);
       return `<circle class="${cls}" cx="${x}" cy="${y}" r="${r}"/>`;
     };
-
     const aMin = Math.min(across(0), across(5)), aMax = Math.max(across(0), across(5));
-    let out = '';
 
-    // neck surface
-    {
-      const [x, y] = xy(L.nut, aMin - 14);
-      const [w, h] = o === 'h' ? [L.end - L.nut, aMax - aMin + 28] : [aMax - aMin + 28, L.end - L.nut];
-      out += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="var(--surface-soft)"/>`;
-    }
-    // inlays
-    const midAcross = (aMin + aMax) / 2;
-    INLAYS.filter(n => n <= N).forEach(n => {
-      if (n === 12) {
-        out += circle(mid(n), (across(1) + across(2)) / 2, 5, 'svg-inlay');
-        out += circle(mid(n), (across(3) + across(4)) / 2, 5, 'svg-inlay');
-      } else out += circle(mid(n), midAcross, 5, 'svg-inlay');
-    });
-    // frets + numbers
-    for (let n = 1; n <= N; n++) {
-      out += line(wire(n), aMin - 14, wire(n), aMax + 14, 'svg-fret', 'stroke-width="1.5"');
-      const strong = INLAYS.includes(n);
-      out += text(mid(n), L.numAcross, n, 'svg-num', strong ? 'style="fill:var(--ink);font-weight:600"' : '');
-    }
-    // nut
-    {
-      const [x, y] = xy(L.nut - 3, aMin - 14);
-      const [w, h] = o === 'h' ? [6, aMax - aMin + 28] : [aMax - aMin + 28, 6];
-      out += `<rect class="svg-nut" x="${x}" y="${y}" width="${w}" height="${h}" rx="2"/>`;
-    }
-    // strings + names
-    for (let s = 0; s < 6; s++) {
-      out += line(L.nut, across(s), L.end, across(s), 'svg-string', `stroke-width="${s < 3 ? 1.8 : 1.1}"`);
+    function skeleton() {
+      let out = '';
       {
+        const [x, y] = xy(L.nut, aMin - 14);
+        const [w, h] = o === 'h' ? [L.end - L.nut, aMax - aMin + 28] : [aMax - aMin + 28, L.end - L.nut];
+        out += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="var(--surface-soft)"/>`;
+      }
+      const midAcross = (aMin + aMax) / 2;
+      INLAYS.filter(n => n <= N).forEach(n => {
+        if (n === 12) {
+          out += circle(mid(n), (across(1) + across(2)) / 2, 5, 'svg-inlay');
+          out += circle(mid(n), (across(3) + across(4)) / 2, 5, 'svg-inlay');
+        } else out += circle(mid(n), midAcross, 5, 'svg-inlay');
+      });
+      for (let n = 1; n <= N; n++) {
+        out += line(wire(n), aMin - 14, wire(n), aMax + 14, 'svg-fret', 'stroke-width="1.5"');
+        const strong = INLAYS.includes(n);
+        out += text(mid(n), L.numAcross, n, 'svg-num', strong ? 'style="fill:var(--ink);font-weight:600"' : '');
+      }
+      {
+        const [x, y] = xy(L.nut - 3, aMin - 14);
+        const [w, h] = o === 'h' ? [6, aMax - aMin + 28] : [aMax - aMin + 28, 6];
+        out += `<rect class="svg-nut" x="${x}" y="${y}" width="${w}" height="${h}" rx="2"/>`;
+      }
+      for (let s = 0; s < 6; s++) {
+        out += line(L.nut, across(s), L.end, across(s), 'svg-string', `stroke-width="${s < 3 ? 1.8 : 1.1}"`);
         const [lx, ly] = xy(L.label, across(s));
         out += `<g class="string-name" data-s="${s}" data-f="0" aria-label="Play open ${GT.TUNING[s].name} string">` +
           `<circle cx="${lx}" cy="${ly}" r="11" fill="transparent"/>` +
           text(L.label, across(s), GT.TUNING[s].name, 'svg-label') + '</g>';
       }
+      return out;
     }
+
+    const mute = s => {
+      const [x, y] = xy(L.open, across(s));
+      return `<path class="svg-mute" d="M${x - 5} ${y - 5}L${x + 5} ${y + 5}M${x + 5} ${y - 5}L${x - 5} ${y + 5}"/>`;
+    };
+
+    return { o, L, N, wire, mid, across, xy, skeleton, mute };
+  }
+
+  function fretboard(chord, v, opts = {}) {
+    const F = frame(opts.orientation);
+    const { o, L, N, mid, across, xy } = F;
+    const mode = opts.labelMode || 'notes';
+    const showAll = !!opts.showAll;
+    const anim = opts.animate !== false;
+    let out = F.skeleton();
 
     // ghost tones
     let gi = 0;
@@ -191,14 +200,9 @@
     // voicing
     if (v) {
       let i = 0;
-      const order = o === 'h' ? [0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5];
-      order.forEach(s => {
+      [0, 1, 2, 3, 4, 5].forEach(s => {
         const f = v.frets[s];
-        if (f < 0) {
-          const [x, y] = xy(L.open, across(s));
-          out += `<path class="svg-mute" d="M${x - 5} ${y - 5}L${x + 5} ${y + 5}M${x + 5} ${y - 5}L${x - 5} ${y + 5}"/>`;
-          return;
-        }
+        if (f < 0) { out += F.mute(s); return; }
         if (f > N) return;
         const tone = toneAt(chord, s, f);
         const c = roleClasses(tone);
@@ -213,5 +217,44 @@
     return `<svg class="board${o === 'v' ? ' board-vertical' : ''}" viewBox="0 0 ${L.w} ${L.h}" role="img" aria-label="${esc(desc)}" xmlns="http://www.w3.org/2000/svg">${out}</svg>`;
   }
 
-  window.GTRender = { diagram, fretboard };
+
+  /* Generic neck for the identifier and scales pages.
+     opts.dots: [{ s, f, text, fill, textCls, ghost }]
+     opts.muted: [stringIndex]   opts.interactive: add tappable cells (class "cell") */
+  function neck(opts = {}) {
+    const F = frame(opts.orientation);
+    const { o, L, N, wire, mid, across, xy } = F;
+    const anim = opts.animate !== false;
+    let out = F.skeleton();
+
+    (opts.muted || []).forEach(s => { out += F.mute(s); });
+
+    let i = 0;
+    (opts.dots || []).forEach(d => {
+      if (d.f > N) return;
+      const [x, y] = xy(mid(d.f), across(d.s));
+      const r = d.ghost ? L.gr : L.r;
+      out += `<g class="note${d.ghost ? ' ghost' : ''}${anim ? ' pop' : ''}" style="--i:${i++}" data-s="${d.s}" data-f="${d.f}">` +
+        `<circle class="${d.fill}" cx="${x}" cy="${y}" r="${r}"/>` +
+        `<text class="${d.textCls}" x="${x}" y="${y + (d.ghost ? 3.5 : 4)}" text-anchor="middle"${o === 'v' && !d.ghost ? ' style="font-size:12px"' : ''}>${esc(d.text)}</text></g>`;
+    });
+
+    if (opts.interactive) {
+      const step = L.acrossStep;
+      for (let s = 0; s < 6; s++) {
+        for (let f = 0; f <= N; f++) {
+          const a0 = f === 0 ? L.open - 16 : wire(f - 1), a1 = f === 0 ? L.nut - 4 : wire(f);
+          const c0 = across(s) - step / 2;
+          const [x, y] = xy(a0, c0);
+          const [w, h] = o === 'h' ? [a1 - a0, step] : [step, a1 - a0];
+          const label = `${GT.TUNING[s].name} string, ${f === 0 ? 'open' : 'fret ' + f}`;
+          out += `<rect class="cell" data-s="${s}" data-f="${f}" x="${x}" y="${y}" width="${w}" height="${h}" tabindex="-1" role="button" aria-label="${label}"/>`;
+        }
+      }
+    }
+
+    return `<svg class="board${o === 'v' ? ' board-vertical' : ''}" viewBox="0 0 ${L.w} ${L.h}" role="${opts.interactive ? 'group' : 'img'}" aria-label="${esc(opts.label || 'Guitalele fretboard')}" xmlns="http://www.w3.org/2000/svg">${out}</svg>`;
+  }
+
+  window.GTRender = { diagram, fretboard, neck, roleClasses };
 })();

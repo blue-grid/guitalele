@@ -278,9 +278,121 @@
     return { rootId: root.id, typeId };
   }
 
+
+  // ---- Scales & modes ---------------------------------------------------------
+  // Each step is [degree, semitones]; degree drives the letter so spelling is correct.
+  const D = (deg, semis) => [deg, semis];
+  const SCALES = [
+    { id: 'major',          name: 'Major',            group: 'Scales', steps: [D(1,0),D(2,2),D(3,4),D(4,5),D(5,7),D(6,9),D(7,11)] },
+    { id: 'minor',          name: 'Natural minor',    group: 'Scales', steps: [D(1,0),D(2,2),D(3,3),D(4,5),D(5,7),D(6,8),D(7,10)] },
+    { id: 'harmonic-minor', name: 'Harmonic minor',   group: 'Scales', steps: [D(1,0),D(2,2),D(3,3),D(4,5),D(5,7),D(6,8),D(7,11)] },
+    { id: 'melodic-minor',  name: 'Melodic minor',    group: 'Scales', steps: [D(1,0),D(2,2),D(3,3),D(4,5),D(5,7),D(6,9),D(7,11)] },
+    { id: 'major-pent',     name: 'Major pentatonic', group: 'Scales', steps: [D(1,0),D(2,2),D(3,4),D(5,7),D(6,9)] },
+    { id: 'minor-pent',     name: 'Minor pentatonic', group: 'Scales', steps: [D(1,0),D(3,3),D(4,5),D(5,7),D(7,10)] },
+    { id: 'blues',          name: 'Blues',            group: 'Scales', steps: [D(1,0),D(3,3),D(4,5),D(5,6),D(5,7),D(7,10)] },
+    { id: 'ionian',     name: 'Ionian',     group: 'Modes', steps: [D(1,0),D(2,2),D(3,4),D(4,5),D(5,7),D(6,9),D(7,11)] },
+    { id: 'dorian',     name: 'Dorian',     group: 'Modes', steps: [D(1,0),D(2,2),D(3,3),D(4,5),D(5,7),D(6,9),D(7,10)] },
+    { id: 'phrygian',   name: 'Phrygian',   group: 'Modes', steps: [D(1,0),D(2,1),D(3,3),D(4,5),D(5,7),D(6,8),D(7,10)] },
+    { id: 'lydian',     name: 'Lydian',     group: 'Modes', steps: [D(1,0),D(2,2),D(3,4),D(4,6),D(5,7),D(6,9),D(7,11)] },
+    { id: 'mixolydian', name: 'Mixolydian', group: 'Modes', steps: [D(1,0),D(2,2),D(3,4),D(4,5),D(5,7),D(6,9),D(7,10)] },
+    { id: 'aeolian',    name: 'Aeolian',    group: 'Modes', steps: [D(1,0),D(2,2),D(3,3),D(4,5),D(5,7),D(6,8),D(7,10)] },
+    { id: 'locrian',    name: 'Locrian',    group: 'Modes', steps: [D(1,0),D(2,1),D(3,3),D(4,5),D(5,6),D(6,8),D(7,10)] },
+  ];
+
+  function spellDeg(root, deg, semis) {
+    const letter = mod(root.letter + deg - 1, 7);
+    const target = mod(root.pc + semis, 12);
+    let diff = mod(target - LETTER_PC[letter], 12);
+    if (diff > 6) diff -= 12;
+    return LETTERS[letter] + accidental(diff);
+  }
+
+  // Degree label relative to the major scale: 1, ♭2, 2, ♭3, 3, 4, ♯4, ♭5, 5, ♭6, 6, ♭7, 7
+  const MAJOR_SEMIS = { 1: 0, 2: 2, 3: 4, 4: 5, 5: 7, 6: 9, 7: 11 };
+  const degreeLabel = (deg, semis) => accidental(semis - MAJOR_SEMIS[deg]) + deg;
+
+  function getScale(rootId, scaleId) {
+    const root = ROOTS.find(r => r.id === rootId) || ROOTS[0];
+    const scale = SCALES.find(x => x.id === scaleId) || SCALES[0];
+    const tones = scale.steps.map(([deg, semis]) => ({
+      deg, semis,
+      pc: mod(root.pc + semis, 12),
+      note: spellDeg(root, deg, semis),
+      label: deg === 1 ? 'R' : degreeLabel(deg, semis),
+      role: deg === 1 ? 'root' : deg === 3 ? 'third' : (deg === 5 && semis === 7) ? 'fifth' : 'other',
+    }));
+    // whole/half-step formula, closing on the octave
+    const semis = scale.steps.map(x => x[1]).concat(12);
+    const formula = semis.slice(1).map((v, i) => {
+      const d = v - semis[i];
+      return d === 1 ? 'H' : d === 2 ? 'W' : d === 3 ? 'W+H' : String(d);
+    });
+    // Diatonic triads (7-note scales only)
+    let triads = [];
+    if (tones.length === 7) {
+      const NUM = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+      triads = tones.map((t, i) => {
+        const third = mod(tones[(i + 2) % 7].pc - t.pc, 12), fifth = mod(tones[(i + 4) % 7].pc - t.pc, 12);
+        const typeId = third === 4 && fifth === 7 ? 'maj' : third === 3 && fifth === 7 ? 'm'
+          : third === 3 && fifth === 6 ? 'dim' : third === 4 && fifth === 8 ? 'aug' : null;
+        const n = NUM[i];
+        const roman = typeId === 'maj' ? n : typeId === 'm' ? n.toLowerCase()
+          : typeId === 'dim' ? n.toLowerCase() + '°' : typeId === 'aug' ? n + '+' : n;
+        const type = TYPES.find(x => x.id === typeId);
+        return { roman, note: t.note, typeId, symbol: t.note + (type ? type.suffix : ''), rootId: ROOTS.find(r => r.pc === t.pc).id };
+      }).filter(x => x.typeId);
+    }
+    return {
+      root, scale, tones, formula, triads,
+      byPc: new Map(tones.map(t => [t.pc, t])),
+      title: root.label + ' ' + scale.name.toLowerCase(),
+    };
+  }
+
+  // ---- Chord identification ---------------------------------------------------
+  // notes: [{ pc, midi }]. Returns candidates sorted best-first.
+  function identify(notes) {
+    if (!notes.length) return [];
+    const pcs = new Set(notes.map(n => n.pc));
+    const bass = notes.reduce((a, b) => (b.midi < a.midi ? b : a)).pc;
+    const rootLabel = pc => ROOTS.find(r => r.pc === pc).label;
+    const out = [];
+    pcs.forEach(rootPc => {
+      const root = ROOTS.find(r => r.pc === rootPc);
+      TYPES.forEach((type, ti) => {
+        const chord = getChord(root.id, type.id);
+        const chordPcs = new Set(chord.tones.map(t => t.pc));
+        const missingReq = chord.tones.filter(t => !t.optional && !pcs.has(t.pc));
+        const missingOpt = chord.tones.filter(t => t.optional && !pcs.has(t.pc));
+        const extras = [...pcs].filter(pc => !chordPcs.has(pc));
+        if (missingReq.length > 1) return;
+        if (pcs.size > 1 && chord.tones.length - missingReq.length - missingOpt.length < 2) return;
+        const score = missingReq.length * 3 + extras.length * 4 + missingOpt.length * 0.4 +
+          (bass !== rootPc ? 0.6 : 0) + ti * 0.01 + chord.tones.length * 0.05;
+        const bassTone = chord.byPc.get(bass);
+        const slash = bass !== rootPc ? '/' + (bassTone ? bassTone.note : rootLabel(bass)) : '';
+        const ordered = [...pcs].sort((a, b) => mod(a - rootPc, 12) - mod(b - rootPc, 12));
+        out.push({
+          chord, score, slash,
+          symbol: chord.symbol + slash,
+          exact: !missingReq.length && !extras.length,
+          missing: missingReq.concat(missingOpt).map(t => t.label),
+          extras: extras.map(rootLabel),
+          notes: ordered.map(pc => {
+            const t = chord.byPc.get(pc);
+            return t ? { pc, note: t.note, label: t.label, role: t.role }
+                     : { pc, note: rootLabel(pc), label: '+', role: 'extra' };
+          }),
+        });
+      });
+    });
+    out.sort((a, b) => a.score - b.score);
+    return out;
+  }
+
   window.GT = {
-    TUNING, STRINGS, MAX_FRET, ROOTS, TYPES,
-    getChord, generateVoicings, parseChord, mod,
+    TUNING, STRINGS, MAX_FRET, ROOTS, TYPES, SCALES,
+    getChord, generateVoicings, parseChord, mod, getScale, identify,
     noteAt(stringIndex, fret) { return mod(TUNING[stringIndex].pc + fret, 12); },
     midiAt(stringIndex, fret) { return TUNING[stringIndex].midi + fret; },
   };

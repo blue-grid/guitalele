@@ -72,11 +72,11 @@
     return buf;
   }
 
-  function play(midis, { strum = 0.028 } = {}) {
+  function play(midis, { strum = 0.028, level: levelOverride } = {}) {
     if (!ensure()) return;
     if (ctx.state === 'suspended') ctx.resume();
     const t0 = ctx.currentTime + 0.02;
-    const level = 0.55 / Math.sqrt(Math.max(1, midis.length / 2));
+    const level = levelOverride != null ? levelOverride : 0.55 / Math.sqrt(Math.max(1, midis.length / 2));
     midis.forEach((m, i) => {
       const src = ctx.createBufferSource();
       src.buffer = buffer(m);

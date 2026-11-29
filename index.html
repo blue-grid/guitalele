@@ -18,14 +18,16 @@
   <!-- ============ Top nav ============ -->
   <header class="nav" id="nav">
     <div class="container nav-inner">
-      <a class="wordmark" href="#top" aria-label="Guitalele Chords home">
+      <a class="wordmark" href="index.html" aria-label="Guitalele Chords home">
         <span class="wordmark-mark" aria-hidden="true">
           <svg viewBox="0 0 20 20" fill="none"><rect x="3.3" y="3" width="13.4" height="2.2" rx="0.6" fill="currentColor"/><path d="M4 5v13M8 5v13M12 5v13M16 5v13" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/><path d="M4 9.5h12M4 14h12" stroke="currentColor" stroke-width="0.9" opacity="0.5"/><circle cx="12" cy="7.3" r="2" fill="currentColor"/><circle cx="4" cy="11.75" r="2" fill="currentColor"/><circle cx="16" cy="16" r="2" fill="currentColor"/></svg>
         </span>
         <span>Guitalele Chords</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
-        <a class="nav-link" href="#finder" aria-current="page">Chords</a>
+        <a class="nav-link" href="index.html" aria-current="page">Chords</a>
+        <a class="nav-link" href="identify.html">Chord identifier</a>
+        <a class="nav-link" href="scales.html">Scales</a>
       </nav>
       <div class="nav-right">
         <button class="icon-btn nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="sheet">
@@ -35,7 +37,9 @@
     </div>
   </header>
   <div class="sheet" id="sheet" aria-label="Menu">
-    <a class="nav-link" href="#finder" aria-current="page">Chords</a>
+    <a class="nav-link" href="index.html" aria-current="page">Chords</a>
+    <a class="nav-link" href="identify.html">Chord identifier</a>
+    <a class="nav-link" href="scales.html">Scales</a>
     <a class="nav-link" href="#guide">Reading diagrams</a>
   </div>
 
@@ -227,7 +231,7 @@
     <div class="container">
       <div class="footer-grid">
         <div class="footer-about">
-          <a class="wordmark" href="#top">
+          <a class="wordmark" href="index.html">
             <span class="wordmark-mark" aria-hidden="true">
               <svg viewBox="0 0 20 20" fill="none"><rect x="3.3" y="3" width="13.4" height="2.2" rx="0.6" fill="currentColor"/><path d="M4 5v13M8 5v13M12 5v13M16 5v13" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/><path d="M4 9.5h12M4 14h12" stroke="currentColor" stroke-width="0.9" opacity="0.5"/><circle cx="12" cy="7.3" r="2" fill="currentColor"/><circle cx="4" cy="11.75" r="2" fill="currentColor"/><circle cx="16" cy="16" r="2" fill="currentColor"/></svg>
             </span>
@@ -235,6 +239,13 @@
           </a>
           <p>A free chord library for the six-string guitalele. Every root, every common chord type, every playable shape.</p>
         </div>
+        <nav class="footer-nav" aria-label="Footer">
+          <ul>
+            <li><a href="index.html">Chords</a></li>
+            <li><a href="identify.html">Chord identifier</a></li>
+            <li><a href="scales.html">Scales</a></li>
+          </ul>
+        </nav>
       </div>
       <div class="footer-bottom">
         <p class="credit">Created by <a href="https://omid-akbari.com" target="_blank" rel="noopener noreferrer">Omid Akbari</a><span class="credit-role">Senior product designer and creative technologist based in Düsseldorf.</span></p>
@@ -255,6 +266,7 @@
 
   <p class="sr-only" id="announce" aria-live="polite"></p>
 
+  <script src="js/site.js"></script>
   <script src="js/theory.js"></script>
   <script src="js/render.js"></script>
   <script src="js/audio.js"></script>
