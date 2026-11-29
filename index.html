@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Guitalele Chords — every chord on the fretboard</title>
+  <meta name="description" content="Free guitalele chord finder. Pick a root and chord type to see every voicing on a guitalele tuned A D G C E A, with notes, intervals and fingerings on the fretboard.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111'/%3E%3Cg transform='translate(6 6)' color='%23fff'%3E%3Csvg viewBox='0 0 20 20' fill='none'%3E%3Crect x='3.3' y='3' width='13.4' height='2.2' rx='0.6' fill='currentColor'/%3E%3Cpath d='M4 5v13M8 5v13M12 5v13M16 5v13' stroke='currentColor' stroke-width='1.1' stroke-linecap='round'/%3E%3Cpath d='M4 9.5h12M4 14h12' stroke='currentColor' stroke-width='0.9' opacity='0.5'/%3E%3Ccircle cx='12' cy='7.3' r='2' fill='currentColor'/%3E%3Ccircle cx='4' cy='11.75' r='2' fill='currentColor'/%3E%3Ccircle cx='16' cy='16' r='2' fill='currentColor'/%3E%3C/svg%3E%3C/g%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cal+Sans&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#finder">Skip to chord finder</a>
+
+  <!-- ============ Top nav ============ -->
+  <header class="nav" id="nav">
+    <div class="container nav-inner">
+      <a class="wordmark" href="#top" aria-label="Guitalele Chords home">
+        <span class="wordmark-mark" aria-hidden="true">
+          <svg viewBox="0 0 20 20" fill="none"><rect x="3.3" y="3" width="13.4" height="2.2" rx="0.6" fill="currentColor"/><path d="M4 5v13M8 5v13M12 5v13M16 5v13" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/><path d="M4 9.5h12M4 14h12" stroke="currentColor" stroke-width="0.9" opacity="0.5"/><circle cx="12" cy="7.3" r="2" fill="currentColor"/><circle cx="4" cy="11.75" r="2" fill="currentColor"/><circle cx="16" cy="16" r="2" fill="currentColor"/></svg>
+        </span>
+        <span>Guitalele Chords</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a class="nav-link" href="#finder" aria-current="page">Chords</a>
+      </nav>
+      <div class="nav-right">
+        <button class="icon-btn nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="sheet">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 5h11M2.5 11h11"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <div class="sheet" id="sheet" aria-label="Menu">
+    <a class="nav-link" href="#finder" aria-current="page">Chords</a>
+    <a class="nav-link" href="#guide">Reading diagrams</a>
+  </div>
+
+  <main id="top">
+    <!-- ============ Finder ============ -->
+    <section class="section band-soft" id="finder" aria-labelledby="finderTitle">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h1 class="display-lg" id="finderTitle">Guitalele Chords</h1>
+            <p class="muted">Choose a root note and chord type, or type a chord name like <code>Am7</code> or <code>F#m</code>.</p>
+          </div>
+          <form class="search" id="searchForm" role="search" autocomplete="off">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
+            <label class="sr-only" for="search">Search a chord by name</label>
+            <input id="search" type="text" placeholder="Search: Am7, Bbmaj7, F#m…" spellcheck="false" autocapitalize="off">
+            <kbd aria-hidden="true">/</kbd>
+            <p class="search-hint" id="searchHint" aria-live="polite"></p>
+          </form>
+        </div>
+
+        <div class="finder-stack">
+          <section class="card board-card" aria-labelledby="boardTitle">
+            <div class="card-head">
+              <h3 class="title-sm" id="boardTitle">On the fretboard</h3>
+              <div class="board-tools">
+                <div class="mini-group" id="labelMode" role="group" aria-label="Dot labels">
+                  <button class="seg" data-mode="notes">Notes</button>
+                  <button class="seg" data-mode="diagram">Diagram</button>
+                  <button class="seg" data-mode="fingers">Fingers</button>
+                  <button class="seg" data-mode="intervals">Intervals</button>
+                </div>
+                <label class="switch" id="showAllSwitch">
+                  <input type="checkbox" id="showAll">
+                  <span class="switch-track" aria-hidden="true"></span>
+                  All chord tones
+                </label>
+              </div>
+            </div>
+            <div class="board-wrap" id="board"></div>
+            <div class="legend" id="legend"></div>
+          </section>
+
+          <div class="card play-bar">
+            <div class="play-row" role="group" aria-label="Play">
+              <div class="play-left">
+                <button class="btn btn-primary" id="playBtn">
+                  <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.2-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5Z"/></svg>
+                  Play chord
+                </button>
+                <div class="mini-group" id="playMode" role="group" aria-label="How to play the chord">
+                  <button class="seg" data-play="strum">Strum</button>
+                  <button class="seg" data-play="arpeggio">Arpeggio</button>
+                </div>
+                <button class="btn btn-secondary btn-sm" id="progAdd">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg>
+                  <span>Add to progression</span>
+                </button>
+              </div>
+              <div class="voicing-nav">
+                <button class="icon-btn" id="prevV" aria-label="Previous voicing">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>
+                </button>
+                <span class="voicing-count" id="vCount" aria-live="polite"></span>
+                <button class="icon-btn" id="nextV" aria-label="Next voicing">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="prog" id="prog" hidden>
+              <div class="prog-summary">
+                <span class="prog-label">Progression</span>
+                <span class="prog-names" id="progNames"></span>
+                <button class="prog-toggle" id="progToggle" aria-expanded="false" aria-controls="progPanel">Show progression</button>
+              </div>
+              <div class="prog-panel" id="progPanel" hidden>
+                <ol class="prog-list" id="progList" aria-label="Progression chords. Drag to reorder."></ol>
+                <div class="prog-actions">
+                  <button class="btn btn-primary btn-sm prog-play" id="progPlay" aria-pressed="false">
+                    <svg class="i-play" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.2-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5Z"/></svg>
+                    <svg class="i-stop" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="8" height="8" rx="1.2"/></svg>
+                    <span>Play<span class="long"> progression</span></span>
+                  </button>
+                  <button class="btn btn-secondary btn-sm" id="progPng">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v8M4.8 7.4 8 10.6l3.2-3.2M3 13.5h10"/></svg>
+                    <span><span class="long">Save as </span><span class="short-cap">image</span></span>
+                  </button>
+                  <button class="btn btn-secondary btn-sm" id="progPdf">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v8M4.8 7.4 8 10.6l3.2-3.2M3 13.5h10"/></svg>
+                    <span><span class="long">Save as </span>PDF</span>
+                  </button>
+                  <button class="prog-clear" id="progClear">Clear all</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="controls">
+              <div class="controls-top">
+                <label class="check">
+                  <input type="checkbox" id="autoplay">
+                  <span class="check-box" aria-hidden="true">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7"/></svg>
+                  </span>
+                  Autoplay chord
+                </label>
+              </div>
+              <div class="control-row">
+                <span class="control-label" id="rootLabel">Root</span>
+                <div class="pill-group" id="roots" role="group" aria-labelledby="rootLabel"></div>
+              </div>
+              <div class="control-row">
+                <span class="control-label" id="typeLabel">Type</span>
+                <div class="type-groups" id="types" role="group" aria-labelledby="typeLabel"></div>
+              </div>
+            </div>
+          </div>
+
+          <section class="card voicings-card" aria-labelledby="voicingsTitle">
+            <div class="card-head">
+              <h3 class="title-sm" id="voicingsTitle">All voicings</h3>
+              <span class="caption muted" id="voicingsMeta"></span>
+            </div>
+            <div class="voicing-grid" id="voicings"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Guide ============ -->
+    <section class="section" id="guide" aria-labelledby="guideTitle">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="display-lg" id="guideTitle">Reading a guitalele chord</h2>
+            <p class="muted">Three things to know before you play the shapes above.</p>
+          </div>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <div class="fragment">
+              <div class="tuning-strings" aria-label="Open strings from low to high: A2 D3 G3 C4 E4 A4">
+                <div><b>A</b><i></i><small>A2</small></div>
+                <div><b>D</b><i></i><small>D3</small></div>
+                <div><b>G</b><i></i><small>G3</small></div>
+                <div><b>C</b><i></i><small>C4</small></div>
+                <div><b>E</b><i></i><small>E4</small></div>
+                <div><b>A</b><i></i><small>A4</small></div>
+              </div>
+            </div>
+            <h3 class="title-md">Six strings, tuned A–D–G–C–E–A</h3>
+            <p>A guitalele has guitar-style strings tuned a fourth higher, like a guitar with a capo on the 5th fret. The top four strings match a ukulele.</p>
+          </article>
+          <article class="feature-card">
+            <div class="fragment">
+              <div class="legend-fragment">
+                <div id="guideDiagram"></div>
+                <ul>
+                  <li><em><svg viewBox="0 0 18 18" width="18"><circle cx="9" cy="9" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></em>Play the open string</li>
+                  <li><em><svg viewBox="0 0 18 18" width="18"><path d="M5 5l8 8M13 5l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></em>Don't play this string</li>
+                  <li><em><svg viewBox="0 0 18 18" width="18"><circle cx="9" cy="9" r="7" fill="var(--ink)"/><circle cx="9" cy="9" r="2.6" fill="#fff"/></svg></em>Root note of the chord</li>
+                  <li><em><svg viewBox="0 0 18 18" width="18"><rect x="1" y="4" width="16" height="10" rx="5" fill="var(--ink)"/></svg></em>Barre with one finger</li>
+                </ul>
+              </div>
+            </div>
+            <h3 class="title-md">How the diagrams read</h3>
+            <p>Strings run left to right from low A to high A. Horizontal lines are frets. A number like <code>5fr</code> shows where the shape starts on the neck.</p>
+          </article>
+          <article class="feature-card">
+            <div class="fragment">
+              <table class="transpose">
+                <thead><tr><th>Guitar shape</th><th></th><th style="text-align:right">Sounds as</th></tr></thead>
+                <tbody id="transposeRows"></tbody>
+              </table>
+            </div>
+            <h3 class="title-md">Your guitar shapes still work</h3>
+            <p>Every guitar shape works on a guitalele, but it sounds a fourth higher. A G shape on guitar plays a C chord here. Tap a chord in the table to open it.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============ Footer ============ -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-about">
+          <a class="wordmark" href="#top">
+            <span class="wordmark-mark" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none"><rect x="3.3" y="3" width="13.4" height="2.2" rx="0.6" fill="currentColor"/><path d="M4 5v13M8 5v13M12 5v13M16 5v13" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/><path d="M4 9.5h12M4 14h12" stroke="currentColor" stroke-width="0.9" opacity="0.5"/><circle cx="12" cy="7.3" r="2" fill="currentColor"/><circle cx="4" cy="11.75" r="2" fill="currentColor"/><circle cx="16" cy="16" r="2" fill="currentColor"/></svg>
+            </span>
+            <span>Guitalele Chords</span>
+          </a>
+          <p>A free chord library for the six-string guitalele. Every root, every common chord type, every playable shape.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p class="credit">Created by <a href="https://omid-akbari.com" target="_blank" rel="noopener noreferrer">Omid Akbari</a><span class="credit-role">Senior product designer and creative technologist based in Düsseldorf.</span></p>
+        <ul class="socials" aria-label="Omid Akbari elsewhere">
+          <li><a class="social" href="https://www.linkedin.com/in/omidakbari" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4v11H3v-11Zm6.5 0h3.8v1.5h.06c.53-1 1.83-1.8 3.76-1.8 4.02 0 4.88 2.4 4.88 5.6v5.7h-4v-5.05c0-1.2-.02-2.75-1.68-2.75-1.68 0-1.94 1.3-1.94 2.66v5.14h-4v-11Z"/></svg>
+          </a></li>
+          <li><a class="social" href="https://github.com/blue-grid" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.3 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+          </a></li>
+          <li><a class="social" href="https://www.instagram.com/omid_akberry/" target="_blank" rel="noopener noreferrer" aria-label="Instagram (opens in a new tab)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg>
+          </a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <p class="sr-only" id="announce" aria-live="polite"></p>
+
+  <script src="js/theory.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/progression.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
