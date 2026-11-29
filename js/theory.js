@@ -173,6 +173,32 @@
 
   const cache = new Map();
 
+  // Standard shapes from a reference guitalele chord chart (A D G C E A), low A → high A.
+  // Hex digits for frets, x = muted. These lead each chord's voicing list.
+  const STANDARD = {
+    C: 'maj:320003 m:355333 6:320000 7:320001 9:300201 m6:xx2333 m7:353333 maj7:xx5432 dim7:xx2323 aug:xx1003 sus4:xx0013',
+    Cs: 'maj:466544 m:466444 6:431111 7:xx1112 m6:xx3444 maj7:xx1113 aug:xx2110 sus4:xx1124 9:xx1312 m7:xx1102 dim7:xx0101',
+    D: 'maj:x02220 m:x02210 6:x02222 7:x02223 9:x02423 m7:x02213 maj7:x02120 aug:x03221 m6:002212 dim7:xx1212 sus4:xx2230',
+    Eb: 'maj:x13331 m:x13321 6:113333 7:xx3334 m6:xx3323 m7:xx3324 maj7:x1323x dim7:xx2323 aug:xx0332 sus4:xx3341 9:113111',
+    E: 'maj:x24442 m:x24432 6:224444 9:x21222 m7:x24232 maj7:x2434x dim7:xx0101 aug:xx5443 sus4:xx4452 7:x21202 m6:xx4434',
+    F: 'maj:332010 m:x35543 6:x02213 7:032310 9:x32333 m7:xx1313 maj7:x32000 aug:xx2110 sus4:xx3013 m6:xx1213 dim7:xx1212',
+    Fs: 'maj:xx3121 m:xx2120 6:xx3324 7:xx3424 9:x43444 m6:xx2324 m7:xx2424 maj7:x43111 dim7:xx2323 aug:xx3221 sus4:xx6674',
+    G: 'maj:xx0232 m:xx0231 7:xx0212 9:200210 m6:xx0201 m7:xx0211 dim7:xx0101 aug:xx0332 sus4:xx0233 6:x00202 maj7:xx0222',
+    Ab: 'maj:xx5343 m:xx4342 6:xx1313 7:xx1323 m6:xx1312 m7:xx1322 maj7:xx1333 dim7:xx1212 aug:xx1003 sus4:xx1344 9:111321',
+    A: 'maj:022100 m:022000 6:022120 7:022130 9:020102 m7:020000 maj7:02110x aug:xx2110 m6:022020 dim7:xx2323 sus4:022200',
+    Bb: 'maj:133211 m:133111 7:131211 9:xx3243 m7:131111 aug:xx3221 sus4:xx3311 6:xx0211 m6:xx0111 maj7:xx3210 dim7:xx0101',
+    B: 'maj:244322 m:244222 6:x4434x 7:xx4320 9:xx4354 m6:xx1222 m7:xx2222 maj7:xx4321 dim7:xx1212 aug:xx4332 sus4:xx4422',
+  };
+
+  function standardShape(chord) {
+    const row = STANDARD[chord.root.id];
+    if (!row) return null;
+    const hit = row.split(' ').find(x => x.startsWith(chord.type.id + ':'));
+    if (!hit) return null;
+    const frets = hit.slice(chord.type.id.length + 1).split('').map(c => (c === 'x' ? -1 : parseInt(c, 16)));
+    return { ...shapeFromFrets(frets), standard: true, score: -1 };
+  }
+
   // Diagram data for any fret array (-1 = muted), e.g. a shape from the identifier.
   function shapeFromFrets(frets) {
     const fretted = frets.filter(f => f > 0);
@@ -241,6 +267,7 @@
         (barre ? 0.8 : 0) +
         (barre && barre.to - barre.from >= 4 ? 0.6 : 0) +
         (opens && maxF === 4 ? 0.8 : 0) +
+        (opens && maxF >= 3 && frets.some((f, s) => f === 0 && frets.slice(0, s).some(g => g > 0)) ? 1.0 : 0) +
         minF * 0.04;
 
       found.set(id, {
@@ -264,9 +291,13 @@
       if (picked.length >= limit) break;
     }
     picked.sort((a, b) => a.position - b.position || a.score - b.score);
-    // Lead with the easiest shape.
+    // Lead with the standard chart shape when there is one, otherwise the easiest shape.
+    const std = standardShape(chord);
     const easiest = picked.reduce((best, v) => (!best || v.score < best.score ? v : best), null);
-    const result = easiest ? [easiest, ...picked.filter(v => v !== easiest)] : [];
+    const lead = std || easiest;
+    const rest = picked.filter(v => v !== easiest && (!std || v.frets.join() !== std.frets.join()));
+    if (std && easiest && easiest.frets.join() !== std.frets.join()) rest.unshift(easiest);
+    const result = lead ? [lead, ...rest].slice(0, Math.max(limit, 1) + (std ? 1 : 0)) : [];
     cache.set(key, result);
     return result;
   }
