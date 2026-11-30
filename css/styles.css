@@ -307,7 +307,6 @@ code, .mono { font-family: var(--font-mono); font-size: 13px; }
 .prog-open { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px var(--s-sm) var(--s-sm); border-radius: var(--r-lg); cursor: pointer; }
 .prog-list:not(.is-sorting) .prog-open:active { background: var(--surface-soft); }
 .prog-open svg { width: 100%; max-width: 150px; pointer-events: none; }
-.prog-num { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); font-size: 11px; color: var(--muted-soft); }
 .prog-symbol { font-family: var(--font-display); font-weight: 600; font-synthesis: none; font-size: 22px; letter-spacing: -0.02em; color: var(--ink); margin-top: 10px; }
 .prog-pos { font-size: 12px; color: var(--muted); }
 .prog-grip, .prog-remove { position: absolute; top: 6px; z-index: 1; width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--r-sm); color: var(--muted-soft); }

@@ -64,7 +64,6 @@
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>
         </button>
         <button class="prog-open" data-open aria-label="Show and play ${esc(r.symbol)}">
-          <span class="prog-num">${i + 1}</span>
           <span class="prog-symbol">${esc(r.symbol)}</span>
           ${r.v ? R.diagram(r.chord, r.v, { size: 'lg', labelMode: 'fingers', animate: false }) : ''}
           <span class="prog-pos">${r.v ? positionText(r.v) : ''}</span>
@@ -239,9 +238,9 @@
       items = order.map(i => items[i]);
       save();
       // swallow the click that ends a drag
-      const stop = ev => { ev.stopPropagation(); ev.preventDefault(); };
-      list.addEventListener('click', stop, { capture: true, once: true });
-      setTimeout(() => list.removeEventListener('click', stop, { capture: true }), 0);
+      const swallow = ev => { ev.stopPropagation(); ev.preventDefault(); };
+      list.addEventListener('click', swallow, { capture: true, once: true });
+      setTimeout(() => list.removeEventListener('click', swallow, { capture: true }), 0);
       render();
       api.announce('Progression reordered.');
     };
@@ -307,7 +306,6 @@
     resolved.forEach((r, i) => {
       const cx = gridX + (i % cols) * cellW, cy = pad + headH + Math.floor(i / cols) * cellH;
       out += `<rect x="${cx + 6}" y="${cy + 6}" width="${cellW - 12}" height="${cellH - 12}" rx="12" fill="#f8f9fa" stroke="#e5e7eb"/>`;
-      out += `<text x="${cx + 20}" y="${cy + 30}" font-size="12" fill="#898989">${i + 1}</text>`;
       out += `<text x="${cx + cellW / 2}" y="${cy + 40}" font-size="24" font-weight="700" fill="#111111" text-anchor="middle" letter-spacing="-0.4">${esc(r.symbol)}</text>`;
       if (r.v) {
         const d = R.diagram(r.chord, r.v, { size: 'lg', labelMode: 'fingers', animate: false });
